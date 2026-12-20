@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+target/
+build/
+dist/
+node_modules/
+coverage/
+bin/
+vendor/
+*.log
+graphify-out/

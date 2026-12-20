@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Webhook Engine API
+  version: 0.1.0
+  description: Initial contract scaffold for event ingestion and delivery management.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/events:
+    post:
+      operationId: ingestEvent
+      summary: Submit an event for delivery
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            minLength: 1
+          description: Key scoped to the tenant for deduplicating ingestion requests.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '202':
+          description: Event accepted for asynchronous delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccepted'
+        '400':
+          description: Invalid request.
+        '409':
+          description: Idempotency key was reused with a different request body.
+components:
+  schemas:
+    EventRequest:
+      type: object
+      required: [tenant_id, event_type, payload]
+      properties:
+        tenant_id:
+          type: string
+          minLength: 1
+        event_type:
+          type: string
+          minLength: 1
+        payload:
+          type: object
+          additionalProperties: true
+    EventAccepted:
+      type: object
+      required: [event_id, status]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [accepted]
