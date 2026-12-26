@@ -1,4 +1,5 @@
 .DS_Store
+.requirements-provider-memory.md
 .env
 .env.*
 !.env.example

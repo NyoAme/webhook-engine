@@ -18,6 +18,13 @@ paths:
             type: string
             minLength: 1
           description: Key scoped to the tenant for deduplicating ingestion requests.
+        - in: header
+          name: X-TenantId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+          description: Tenant Id of the request
       requestBody:
         required: true
         content:
@@ -39,11 +46,8 @@ components:
   schemas:
     EventRequest:
       type: object
-      required: [tenant_id, event_type, payload]
+      required: [event_type, payload]
       properties:
-        tenant_id:
-          type: string
-          minLength: 1
         event_type:
           type: string
           minLength: 1
@@ -59,4 +63,4 @@ components:
           format: uuid
         status:
           type: string
-          enum: [accepted]
+          enum: [Accepted]
