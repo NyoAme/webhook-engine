@@ -20,6 +20,4 @@ Run `mise trust` and `mise install` from the repository root to install the pinn
 - `web/`: React operations console
 - `loadtest/`: load-test fixtures and runner
 - `deploy/`: local dependency stack
-- `docs/`: architecture and failure notes
-
-The project plan defines the implementation phases and their exit gates in the workspace `Plans/webhook_engine_implementation_plan.md`.
+- `docs/`: architecture and failure
