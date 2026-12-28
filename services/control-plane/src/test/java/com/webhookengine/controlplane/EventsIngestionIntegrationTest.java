@@ -95,7 +95,7 @@ class EventsIngestionIntegrationTest {
                 .content(requestBody))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.event_id").isNotEmpty())
-                .andExpect(jsonPath("$.status").value("accepted"))
+                .andExpect(jsonPath("$.status").value("Accepted"))
                 .andReturn();
 
         JsonNode initialResponse = new ObjectMapper().readTree(initial.getResponse().getContentAsString());
@@ -112,7 +112,7 @@ class EventsIngestionIntegrationTest {
                 .content(requestBody))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.event_id").value(eventId))
-                .andExpect(jsonPath("$.status").value("accepted"));
+                .andExpect(jsonPath("$.status").value("Accepted"));
 
         assertThat(eventsRepository.count()).isEqualTo(1);
         assertThat(outboxEventsRepository.count()).isEqualTo(1);
@@ -136,7 +136,7 @@ class EventsIngestionIntegrationTest {
                         .content(requestBody))
                         .andExpect(status().isAccepted())
                         .andExpect(jsonPath("$.event_id").isNotEmpty())
-                        .andExpect(jsonPath("$.status").value("accepted"))
+                        .andExpect(jsonPath("$.status").value("Accepted"))
                         .andReturn());
             }
 
