@@ -3,8 +3,11 @@ info:
   title: Webhook Engine API
   version: 0.1.0
   description: Initial contract scaffold for event ingestion and delivery management.
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
 servers:
-  - url: http://localhost:8080
+  - url: https://www.control-plane.com
 paths:
   /v1/events:
     post:
@@ -42,6 +45,7 @@ paths:
           description: Invalid request.
         '409':
           description: Idempotency key was reused with a different request body.
+      security: []
 components:
   schemas:
     EventRequest:

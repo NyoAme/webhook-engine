@@ -2,7 +2,6 @@ package com.webhookengine.controlplane.service;
 
 import com.webhookengine.controlplane.dao.EventsDao;
 import com.webhookengine.controlplane.repository.EventsRepository;
-import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +15,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import lombok.extern.slf4j.Slf4j;
-import java.sql.SQLException;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -55,10 +53,6 @@ public class EventsService {
 
             return result;
         } catch (DataIntegrityViolationException exception) {
-            if (!isIdempotencyKeyConstraintViolation(exception)) {
-                throw exception;
-            }
-
             val racedKey = idempotencyKeysRepository.findById(idempotencyKeyId);
             if (racedKey.isPresent()) {
                 val existingEvent = eventsRepository.findById(racedKey.get().getEventId());
@@ -72,21 +66,5 @@ public class EventsService {
 
             throw exception;
         }
-    }
-
-    private boolean isIdempotencyKeyConstraintViolation(Throwable exception) {
-        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException constraintViolation) {
-                if ("idempotency_keys_pkey".equals(constraintViolation.getConstraintName())) {
-                    return true;
-                }
-            }
-            if (cause instanceof SQLException sqlException
-                    && "23505".equals(sqlException.getSQLState())) {
-                return sqlException.getMessage() != null
-                        && sqlException.getMessage().contains("idempotency_keys_pkey");
-            }
-        }
-        return false;
     }
 }

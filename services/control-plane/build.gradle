@@ -55,7 +55,7 @@ openApiGenerate {
 		useTags: 'true',
 		skipDefaultInterface: 'true',
 		useSpringBoot3: 'true',
-		documentationProvider: 'none',
+		documentationProvider: 'springdoc',
 		openApiNullable: 'false'
 	]
 }

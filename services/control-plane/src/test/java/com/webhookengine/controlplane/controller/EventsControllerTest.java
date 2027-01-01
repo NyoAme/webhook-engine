@@ -32,91 +32,91 @@ import com.webhookengine.controlplane.dao.EventsDao;
 @Import({ EventsService.class, EventsDao.class })
 class EventsControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockitoBean
-    private EventsRepository eventsRepository;
+        @MockitoBean
+        private EventsRepository eventsRepository;
 
-    @MockitoBean
-    private OutboxEventsRepository outboxEventsRepository;
+        @MockitoBean
+        private OutboxEventsRepository outboxEventsRepository;
 
-    @MockitoBean
-    private IdempotencyKeysRepository idempotencyKeysRepository;
+        @MockitoBean
+        private IdempotencyKeysRepository idempotencyKeysRepository;
 
-    @Test
-    void ingestEvent_persistsAcceptedEventAndReturnsAcceptedResponse() throws Exception {
-        UUID eventId = UUID.randomUUID();
-        when(idempotencyKeysRepository.findById(any(IdempotencyKeyId.class))).thenReturn(Optional.empty());
-        when(eventsRepository.saveAndFlush(any(Events.class))).thenAnswer(invocation -> {
-            Events event = invocation.getArgument(0);
-            event.setEventId(eventId);
-            return event;
-        });
+        @Test
+        void ingestEvent_persistsAcceptedEventAndReturnsAcceptedResponse() throws Exception {
+                UUID eventId = UUID.randomUUID();
+                when(idempotencyKeysRepository.findById(any(IdempotencyKeyId.class))).thenReturn(Optional.empty());
+                when(eventsRepository.saveAndFlush(any(Events.class))).thenAnswer(invocation -> {
+                        Events event = invocation.getArgument(0);
+                        event.setEventId(eventId);
+                        return event;
+                });
 
-        mockMvc.perform(post("/v1/events")
-                .header("X-TenantId", "tenant-1")
-                .header("Idempotency-Key", "key-1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123","amount":42}}
-                        """))
-                .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.event_id").value(eventId.toString()))
-                .andExpect(jsonPath("$.status").value("accepted"));
+                mockMvc.perform(post("/v1/events")
+                                .header("X-TenantId", "tenant-1")
+                                .header("Idempotency-Key", "key-1")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123","amount":42}}
+                                                """))
+                                .andExpect(status().isAccepted())
+                                .andExpect(jsonPath("$.event_id").value(eventId.toString()))
+                                .andExpect(jsonPath("$.status").value("Accepted"));
 
-        verify(eventsRepository).saveAndFlush(any(Events.class));
-        verify(outboxEventsRepository).saveAndFlush(any());
-        verify(idempotencyKeysRepository).saveAndFlush(any(IdempotencyKeys.class));
-    }
+                verify(eventsRepository).saveAndFlush(any(Events.class));
+                verify(outboxEventsRepository).saveAndFlush(any());
+                verify(idempotencyKeysRepository).saveAndFlush(any(IdempotencyKeys.class));
+        }
 
-    @Test
-    void ingestEvent_withReusedKeyReturnsPreviouslyAcceptedEventWithoutWritingAgain() throws Exception {
-        UUID eventId = UUID.randomUUID();
-        Events existingEvent = new Events();
-        existingEvent.setEventId(eventId);
-        existingEvent.setStatus("accepted");
-        IdempotencyKeys savedKey = new IdempotencyKeys();
-        savedKey.setEventId(eventId);
+        @Test
+        void ingestEvent_withReusedKeyReturnsPreviouslyAcceptedEventWithoutWritingAgain() throws Exception {
+                UUID eventId = UUID.randomUUID();
+                Events existingEvent = new Events();
+                existingEvent.setEventId(eventId);
+                existingEvent.setStatus("Accepted");
+                IdempotencyKeys savedKey = new IdempotencyKeys();
+                savedKey.setEventId(eventId);
 
-        when(idempotencyKeysRepository.findById(any(IdempotencyKeyId.class))).thenReturn(Optional.of(savedKey));
-        when(eventsRepository.findById(eventId)).thenReturn(Optional.of(existingEvent));
+                when(idempotencyKeysRepository.findById(any(IdempotencyKeyId.class))).thenReturn(Optional.of(savedKey));
+                when(eventsRepository.findById(eventId)).thenReturn(Optional.of(existingEvent));
 
-        mockMvc.perform(post("/v1/events")
-                .header("X-TenantId", "tenant-1")
-                .header("Idempotency-Key", "key-1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123","amount":42}}
-                        """))
-                .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.event_id").value(eventId.toString()))
-                .andExpect(jsonPath("$.status").value("accepted"));
+                mockMvc.perform(post("/v1/events")
+                                .header("X-TenantId", "tenant-1")
+                                .header("Idempotency-Key", "key-1")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123","amount":42}}
+                                                """))
+                                .andExpect(status().isAccepted())
+                                .andExpect(jsonPath("$.event_id").value(eventId.toString()))
+                                .andExpect(jsonPath("$.status").value("Accepted"));
 
-        verify(eventsRepository, never()).saveAndFlush(any(Events.class));
-        verify(outboxEventsRepository, never()).saveAndFlush(any());
-        verify(idempotencyKeysRepository, never()).saveAndFlush(any(IdempotencyKeys.class));
-    }
+                verify(eventsRepository, never()).saveAndFlush(any(Events.class));
+                verify(outboxEventsRepository, never()).saveAndFlush(any());
+                verify(idempotencyKeysRepository, never()).saveAndFlush(any(IdempotencyKeys.class));
+        }
 
-    @Test
-    void ingestEvent_withoutRequiredHeadersReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/v1/events")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123"}}
-                        """))
-                .andExpect(status().isBadRequest());
-    }
+        @Test
+        void ingestEvent_withoutRequiredHeadersReturnsBadRequest() throws Exception {
+                mockMvc.perform(post("/v1/events")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {"event_type":"invoice.paid","payload":{"invoiceId":"inv-123"}}
+                                                """))
+                                .andExpect(status().isBadRequest());
+        }
 
-    @Test
-    void ingestEvent_withInvalidRequestBodyReturnsBadRequest() throws Exception {
-        mockMvc.perform(post("/v1/events")
-                .header("X-TenantId", "tenant-1")
-                .header("Idempotency-Key", "key-1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"event_type":"","payload":{}}
-                        """))
-                .andExpect(status().isBadRequest());
-    }
+        @Test
+        void ingestEvent_withInvalidRequestBodyReturnsBadRequest() throws Exception {
+                mockMvc.perform(post("/v1/events")
+                                .header("X-TenantId", "tenant-1")
+                                .header("Idempotency-Key", "key-1")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {"event_type":"","payload":{}}
+                                                """))
+                                .andExpect(status().isBadRequest());
+        }
 }
